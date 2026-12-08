@@ -1,0 +1,6 @@
+.pio/
+.piopm
+.vscode/
+.claude/
+__pycache__/
+*.pyc

@@ -1,0 +1,32 @@
+{
+  "build": {
+    "cpu": "cortex-m55",
+    "extra_flags": "-DARDUINO_APOLLO510DL_EVB",
+    "f_cpu": "96000000L",
+    "mcu": "apollo510L",
+    "variant": "apollo510dL_evb"
+  },
+  "connectivity": [
+    "bluetooth"
+  ],
+  "debug": {
+    "default_tools": [
+      "jlink"
+    ],
+    "jlink_device": "AP510DLA-CBR"
+  },
+  "frameworks": [
+    "arduino"
+  ],
+  "name": "Ambiq Apollo510D Lite EVB",
+  "upload": {
+    "maximum_ram_size": 262144,
+    "maximum_size": 1589248,
+    "protocol": "jlink",
+    "protocols": [
+      "jlink"
+    ]
+  },
+  "url": "https://ambiq.com/product/apollo510-lite-series/",
+  "vendor": "Ambiq"
+}

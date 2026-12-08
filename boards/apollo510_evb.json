@@ -1,0 +1,29 @@
+{
+  "build": {
+    "cpu": "cortex-m55",
+    "extra_flags": "-DARDUINO_APOLLO510_EVB",
+    "f_cpu": "96000000L",
+    "mcu": "apollo510",
+    "variant": "apollo510_evb"
+  },
+  "debug": {
+    "default_tools": [
+      "jlink"
+    ],
+    "jlink_device": "AP510NFA-CBR"
+  },
+  "frameworks": [
+    "arduino"
+  ],
+  "name": "Ambiq Apollo510 EVB",
+  "upload": {
+    "maximum_ram_size": 524288,
+    "maximum_size": 4128768,
+    "protocol": "jlink",
+    "protocols": [
+      "jlink"
+    ]
+  },
+  "url": "https://ambiq.com/product/apollo510/",
+  "vendor": "Ambiq"
+}
