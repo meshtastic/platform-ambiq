@@ -15,20 +15,22 @@ CMSIS_DIR = platform.get_package_dir("framework-cmsis")
 assert isdir(FRAMEWORK_DIR)
 assert isdir(CMSIS_DIR)
 
-# build.mcu -> SoC backend in cores/ambiq/soc, FPU, defines for the Ambiq HAL
+# build.mcu -> SoC backend in cores/ambiq/soc, FPU, FreeRTOS port, defines for the Ambiq HAL
+CM55_PORT = join("ARM_CM55_NTZ", "non_secure")
 MCUS = {
-    "apollo3": ("apollo3", "fpv4-sp-d16", ["AM_PART_APOLLO3", "AM_PACKAGE_BGA"]),
-    "apollo510": ("apollo5", "auto", ["AM_PART_APOLLO510"]),
-    "apollo510L": ("apollo5", "auto", ["AM_PART_APOLLO510L"]),
+    "apollo3": ("apollo3", "fpv4-sp-d16", "ARM_CM4F", ["AM_PART_APOLLO3", "AM_PACKAGE_BGA"]),
+    "apollo510": ("apollo5", "auto", CM55_PORT, ["AM_PART_APOLLO510"]),
+    "apollo510L": ("apollo5", "auto", CM55_PORT, ["AM_PART_APOLLO510L"]),
 }
 
 mcu = board.get("build.mcu")
-family, fpu, hal_defines = MCUS[mcu]
+family, fpu, freertos_port, hal_defines = MCUS[mcu]
 
 CORE_DIR = join(FRAMEWORK_DIR, "cores", "ambiq")
 SOC_DIR = join(CORE_DIR, "soc", family)
 VARIANT_DIR = join(FRAMEWORK_DIR, "variants", board.get("build.variant"))
 HAL_DIR = join(FRAMEWORK_DIR, "system", "hal_ambiq")
+FREERTOS_DIR = join(FRAMEWORK_DIR, "system", "FreeRTOS-Kernel")
 
 if not isdir(join(HAL_DIR, "mcu")):
     env.Exit("Error: %s is empty. Run 'git submodule update --init' in %s" % (HAL_DIR, FRAMEWORK_DIR))
@@ -47,6 +49,7 @@ env.Append(
     CCFLAGS=machine_flags + [
         "-Os",
         "-flto",
+        "--specs=nano.specs",  # struct _reent must match the library
         "-ffunction-sections",
         "-fdata-sections",
         "-Wall",
@@ -70,12 +73,15 @@ env.Append(
         join(HAL_DIR, "mcu"),
         join(HAL_DIR, "CMSIS", "AmbiqMicro", "Include"),
         join(CMSIS_DIR, "CMSIS", "Core", "Include"),
+        join(FREERTOS_DIR, "include"),
+        join(FREERTOS_DIR, "portable", "GCC", freertos_port),
     ],
     LINKFLAGS=machine_flags + [
         "-Os",
         "-flto",
         "-nostartfiles",
         "-Wl,--gc-sections",
+        "-Wl,-u,_printf_float",
         "--specs=nano.specs",
         "--specs=nosys.specs",
     ],
@@ -99,19 +105,34 @@ if mcu == "apollo510":
     # Written for CMSIS 5, the rest of the HAL needs CMSIS 6
     hal_filter.append("-<mcu/am_hal_tpiu.c>")
 
+# am_hal_global.c of the Apollo5 parts has weak stubs for libc that return an error code for everything, even for a
+# pointer. Rename them, so that they cannot replace the real ones.
+LIBC_STUBS = "_exit _kill _write _getpid _close _lseek _read _sbrk _fstat _isatty".split()
+
 hal_env = env.Clone()
 hal_env.Append(
     CCFLAGS=["-w"],
+    CPPDEFINES=[(name, "am_hal_unused" + name) for name in LIBC_STUBS],
     CPPPATH=[join(HAL_DIR, "mcu", mcu, "hal"), join(HAL_DIR, "utils")],
 )
 hal = hal_env.BuildLibrary(
     join("$BUILD_DIR", "AmbiqHAL"), join(HAL_DIR, "mcu", mcu, "hal"), hal_filter
 )
 
-core = env.BuildLibrary(
+freertos_env = env.Clone()
+freertos_env.Append(CCFLAGS=["-fno-lto"])  # the assembly of the Cortex-M55 port fails with it
+freertos = freertos_env.BuildLibrary(
+    join("$BUILD_DIR", "FreeRTOS"),
+    FREERTOS_DIR,
+    ["+<*.c>", "+<portable/MemMang/heap_3.c>", "+<portable/GCC/%s/*.c>" % freertos_port.replace("\\", "/")],
+)
+
+# The core is linked as objects, not as a library. From a library the linker would silently skip files that only
+# replace something, such as interrupt handlers, _sbrk() or the tick timer setup, and keep the weak or libc version.
+env.BuildSources(
     join("$BUILD_DIR", "FrameworkArduino"),
     CORE_DIR,
     ["+<*>", "-<soc/>", "+<soc/*.c>", "+<soc/%s/>" % family],
 )
 
-env.Prepend(LIBS=[core, hal])
+env.Prepend(LIBS=[freertos, hal])
