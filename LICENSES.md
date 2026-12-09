@@ -15,6 +15,8 @@ It installs these packages:
 | `toolchain-gccarmnoneeabi` | GPL-2.0-or-later, libraries with the GCC runtime exception or BSD style | libraries only |
 | `tool-jlink` | SEGGER license, host tool | no |
 
+`examples/ble_peripheral/ble_check.py` runs on the PC only and uses bleak (MIT) and the Windows Runtime bindings (MIT). Nothing of it is linked into firmware.
+
 The examples `lora_listen` and `lora_pingpong` download a library through `lib_deps`:
 
 | Library | License | Linked into firmware |

@@ -2,7 +2,7 @@
 
 Arduino on the Ambiq Apollo3 Blue and Apollo510 series, with the core from `Ambiq_Arduino`. Builds with PlatformIO and pioarduino 6.2.0.
 
-**Status:** the examples compile for all boards and work in an emulator for the RAK11720. Nothing has run on hardware, and the upload protocols are untested.
+**Status:** the examples compile for all boards. On the RAK11720 they work in an emulator and, as of 2026-12-09, on the board: uploads over USB with `rak`, the radio examples, `ble_peripheral`. J-Link and pyOCD uploads are untested.
 
 | Board ID | SoC | Upload |
 |---|---|---|
@@ -31,6 +31,7 @@ There is no `erase` target. A chip erase could destroy the factory radio firmwar
 | `littlefs` | Counts its starts in a file. **Formats an area with factory data of RAK, back it up before** |
 | `lora_listen` | Prints the header of each packet from Meshtastic nodes on the default channel. Never transmits |
 | `lora_pingpong` | Two nodes answer each other, with CAD before sending and receive in duty cycle. Also builds for a RAK4631 as the peer |
+| `ble_peripheral` | The GATT service of Meshtastic on NimBLE-Arduino, pairing with a PIN. RAK11720 only. `ble_check.py` tests it from a Windows PC |
 
 Clone this repo and `Ambiq_Arduino` (with submodules) next to each other:
 

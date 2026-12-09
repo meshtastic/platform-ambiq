@@ -40,3 +40,4 @@ jobs:
       - run: pio run -d platform-ambiq/examples/littlefs
       - run: pio run -d platform-ambiq/examples/lora_listen
       - run: pio run -d platform-ambiq/examples/lora_pingpong
+      - run: pio run -d platform-ambiq/examples/ble_peripheral
