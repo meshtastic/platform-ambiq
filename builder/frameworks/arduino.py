@@ -31,6 +31,7 @@ SOC_DIR = join(CORE_DIR, "soc", family)
 VARIANT_DIR = join(FRAMEWORK_DIR, "variants", board.get("build.variant"))
 HAL_DIR = join(FRAMEWORK_DIR, "system", "hal_ambiq")
 FREERTOS_DIR = join(FRAMEWORK_DIR, "system", "FreeRTOS-Kernel")
+LITTLEFS_DIR = join(FRAMEWORK_DIR, "system", "littlefs")
 
 if not isdir(join(HAL_DIR, "mcu")):
     env.Exit("Error: %s is empty. Run 'git submodule update --init' in %s" % (HAL_DIR, FRAMEWORK_DIR))
@@ -75,13 +76,16 @@ env.Append(
         join(CMSIS_DIR, "CMSIS", "Core", "Include"),
         join(FREERTOS_DIR, "include"),
         join(FREERTOS_DIR, "portable", "GCC", freertos_port),
+        LITTLEFS_DIR,
     ],
     LINKFLAGS=machine_flags + [
         "-Os",
         "-flto",
+        "-flto-partition=one",  # several need make, which Windows does not have
         "-nostartfiles",
         "-Wl,--gc-sections",
         "-Wl,-u,_printf_float",
+        "-Wl,--wrap=__retarget_lock_acquire,--wrap=__retarget_lock_release",  # see main.cpp of the core
         "--specs=nano.specs",
         "--specs=nosys.specs",
     ],
@@ -127,6 +131,12 @@ freertos = freertos_env.BuildLibrary(
     ["+<*.c>", "+<portable/MemMang/heap_3.c>", "+<portable/GCC/%s/*.c>" % freertos_port.replace("\\", "/")],
 )
 
+littlefs_env = env.Clone()
+littlefs_env.Append(CPPDEFINES=["LFS_NO_DEBUG", "LFS_NO_WARN", "LFS_NO_ERROR"])
+littlefs = littlefs_env.BuildLibrary(
+    join("$BUILD_DIR", "littlefs"), LITTLEFS_DIR, ["+<lfs.c>", "+<lfs_util.c>"]
+)
+
 # The core is linked as objects, not as a library. From a library the linker would silently skip files that only
 # replace something, such as interrupt handlers, _sbrk() or the tick timer setup, and keep the weak or libc version.
 env.BuildSources(
@@ -135,4 +145,4 @@ env.BuildSources(
     ["+<*>", "-<soc/>", "+<soc/*.c>", "+<soc/%s/>" % family],
 )
 
-env.Prepend(LIBS=[freertos, hal])
+env.Prepend(LIBS=[littlefs, freertos, hal])

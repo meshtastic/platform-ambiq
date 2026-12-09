@@ -32,3 +32,9 @@ jobs:
       - run: pio run -d platform-ambiq/examples/blink
       - run: pio run -d platform-ambiq/examples/hello
       - run: pio run -d platform-ambiq/examples/deepsleep
+      - run: pio run -d platform-ambiq/examples/pin_interrupt
+      - run: pio run -d platform-ambiq/examples/analog
+      - run: pio run -d platform-ambiq/examples/random
+      - run: pio run -d platform-ambiq/examples/spi_loopback
+      - run: pio run -d platform-ambiq/examples/i2c_scan
+      - run: pio run -d platform-ambiq/examples/littlefs

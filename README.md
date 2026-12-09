@@ -21,6 +21,12 @@ There is no `erase` target. A chip erase could destroy the factory radio firmwar
 | `blink` | LED |
 | `hello` | `Serial`, and that tick, `millis()` and `micros()` agree. No output on the Apollo510 boards yet |
 | `deepsleep` | Deep sleep current of a RAK11722, with the radio asleep |
+| `pin_interrupt` | `attachInterrupt()` and a task that waits for it, without a wire |
+| `analog` | Battery voltage of a RAK11722 |
+| `random` | `random()`, and `getentropy()` for keys. Also prints raw noise samples |
+| `spi_loopback` | Endurance test for SPI, needs one wire |
+| `i2c_scan` | Lists the devices on the I2C bus |
+| `littlefs` | Counts its starts in a file. **Formats an area with factory data of RAK, back it up before** |
 
 Clone this repo and `Ambiq_Arduino` (with submodules) next to each other:
 

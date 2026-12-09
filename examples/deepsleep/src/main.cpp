@@ -4,7 +4,6 @@
 // Prints after each sleep whether the chip reached deep sleep.
 #include <Arduino.h>
 #include <am_mcu_apollo.h>
-#include <initializer_list>
 
 // SX1262 of the RAK11720
 #define LORA_SCK 8
