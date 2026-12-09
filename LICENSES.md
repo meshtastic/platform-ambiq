@@ -1,6 +1,6 @@
 # Licenses
 
-This repo contains build scripts and board definitions. Nothing in it is linked into firmware.
+This repo contains build scripts, board definitions and examples. Only the examples are linked into firmware.
 
 | Component | License |
 |---|---|
@@ -14,3 +14,9 @@ It installs these packages:
 | `framework-cmsis` | Apache-2.0 | yes, headers |
 | `toolchain-gccarmnoneeabi` | GPL-2.0-or-later, libraries with the GCC runtime exception or BSD style | libraries only |
 | `tool-jlink` | SEGGER license, host tool | no |
+
+The examples `lora_listen` and `lora_pingpong` download a library through `lib_deps`:
+
+| Library | License | Linked into firmware |
+|---|---|---|
+| RadioLib 7.8.1, the commit Meshtastic pins | MIT. `src/protocols/SSDV/SSDV.*` is GPL-3.0 and excluded with `RADIOLIB_EXCLUDE_SSDV`; `src/utils/ReedSolomon.*` is LGPL and has no user then | yes, those two examples only |

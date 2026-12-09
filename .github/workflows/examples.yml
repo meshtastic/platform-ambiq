@@ -38,3 +38,5 @@ jobs:
       - run: pio run -d platform-ambiq/examples/spi_loopback
       - run: pio run -d platform-ambiq/examples/i2c_scan
       - run: pio run -d platform-ambiq/examples/littlefs
+      - run: pio run -d platform-ambiq/examples/lora_listen
+      - run: pio run -d platform-ambiq/examples/lora_pingpong
