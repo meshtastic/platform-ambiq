@@ -6,9 +6,11 @@ Arduino on the Ambiq Apollo3 Blue and Apollo510 series, with the core from `Ambi
 
 | Board ID | SoC | Upload |
 |---|---|---|
-| `rak11720` | Apollo3 Blue | `jlink`, `pyocd` |
+| `rak11720` | Apollo3 Blue | `rak` (default, USB serial), `jlink`, `pyocd` |
 | `apollo510_evb` | Apollo510 | `jlink` |
 | `apollo510dL_evb` | Apollo510D Lite | `jlink` |
+
+`rak` uploads over the CH340 of the RAK11722 through RAK's factory bootloader, with `builder/rak_upload.py`. It sends `AT+BOOT`, which RAK's firmware and this core both answer by restarting into the bootloader. A sketch that hangs before `Serial.begin()`, or with interrupts off, no longer answers: then only SWD or Ambiq's ROM bootloader (BOOT pin) can replace it.
 
 The J-Link 9.20 that PlatformIO installs does not know the Apollo510D Lite (`AP510DLA-CBR`). That board needs a newer J-Link.
 

@@ -118,10 +118,17 @@ elif upload_protocol == "pyocd":
         UPLOADCMD="$UPLOADER $UPLOADERFLAGS $SOURCE",
     )
 
+elif upload_protocol == "rak":
+    env.Replace(
+        UPLOADER=join(env.PioPlatform().get_dir(), "builder", "rak_upload.py"),
+        UPLOADCMD='"$PYTHONEXE" "$UPLOADER" "$UPLOAD_PORT" "$SOURCE"',
+    )
+    upload_actions.insert(0, env.VerboseAction(env.AutodetectUploadPort, "Looking for upload port..."))
+
 elif upload_protocol != "custom":
     sys.stderr.write("Warning! Unknown upload protocol %s\n" % upload_protocol)
     upload_actions = []
 
-env.AddPlatformTarget("upload", target_hex, upload_actions, "Upload")
+env.AddPlatformTarget("upload", target_bin if upload_protocol == "rak" else target_hex, upload_actions, "Upload")
 
 Default([target_buildprog, target_size])

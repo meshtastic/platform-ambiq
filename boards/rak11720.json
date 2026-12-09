@@ -3,6 +3,12 @@
     "cpu": "cortex-m4",
     "extra_flags": "-DARDUINO_RAK11720",
     "f_cpu": "48000000L",
+    "hwids": [
+      [
+        "0x1A86",
+        "0x7523"
+      ]
+    ],
     "mcu": "apollo3",
     "variant": "rak11720"
   },
@@ -23,8 +29,9 @@
   "upload": {
     "maximum_ram_size": 393208,
     "maximum_size": 835584,
-    "protocol": "jlink",
+    "protocol": "rak",
     "protocols": [
+      "rak",
       "jlink",
       "pyocd"
     ]
