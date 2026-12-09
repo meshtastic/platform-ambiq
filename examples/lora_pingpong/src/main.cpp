@@ -3,9 +3,10 @@
 //
 // A node sends "ping <n>" a few seconds after the start and then every 10 to 15 s, and the other answers "pong <n>". A
 // node that hears a ping waits 20 to 25 s before it pings itself, so only one of two nodes pings, and their pings do
-// not collide. Each node stays below 10 % airtime. LongFast modulation as Meshtastic, but with the private sync word 0x12,
-// so that Meshtastic nodes ignore these frames, and a preamble of 32 symbols, which leaves room for the radio to sleep.
-// 869.525 MHz by default, 906.875 MHz with -DREGION_US.
+// not collide. Meshtastic modulation, but with the private sync word 0x12, so that Meshtastic nodes ignore these frames,
+// and a preamble of 32 symbols, which leaves room for the radio to sleep.
+// EU_868 LongFast at 869.525 MHz by default, below 10 % airtime per node. -DREGION_US: US LongFast at 906.875 MHz.
+// -DREGION_EU_866: EU_866 LiteFast at 866.3 MHz, below the 2.5 % of that band, away from the busy LongFast channel.
 //
 // The same source builds for a RAK4631 on the Adafruit nRF52 core, as a known-good peer. PlatformIO has no board for
 // it, so this project has no env for it: use Meshtastic's board file and variant from a checkout of its firmware.
@@ -33,13 +34,21 @@
 #define LORA_TCXO_STARTUP_US 1000
 #endif
 
-#ifdef REGION_US
+#if defined(REGION_US)
 #define FREQUENCY 906.875
+#define BANDWIDTH 250.0
+#define SF 11
+#elif defined(REGION_EU_866)
+#define FREQUENCY 866.3
+#define BANDWIDTH 125.0
+#define SF 9
 #else
 #define FREQUENCY 869.525
+#define BANDWIDTH 250.0
+#define SF 11
 #endif
 #define PREAMBLE 32 // Meshtastic's 16 leaves too little time to sleep
-#define SYMBOL_US 8192 // 2^SF / bandwidth
+#define SYMBOL_US ((1000000UL << SF) / (uint32_t)(BANDWIDTH * 1000)) // 2^SF / bandwidth
 #define TX_POWER 10 // dBm, low for the bench
 
 static Module module(PIN_LORA_NSS, PIN_LORA_DIO1, PIN_LORA_RESET, PIN_LORA_BUSY, SPI,
@@ -89,7 +98,7 @@ static int16_t initRadio()
     pinMode(PIN_LORA_ANT_POWER, OUTPUT);
     digitalWrite(PIN_LORA_ANT_POWER, HIGH);
     SPI.begin();
-    int16_t err = radio.begin(FREQUENCY, 250.0, 11, 5, 0x12, TX_POWER, PREAMBLE, LORA_TCXO_VOLTAGE, false);
+    int16_t err = radio.begin(FREQUENCY, BANDWIDTH, SF, 5, 0x12, TX_POWER, PREAMBLE, LORA_TCXO_VOLTAGE, false);
     if (err == RADIOLIB_ERR_NONE)
         reportErrors();
     if (err == RADIOLIB_ERR_NONE)

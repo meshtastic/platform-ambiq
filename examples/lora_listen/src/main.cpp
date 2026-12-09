@@ -1,14 +1,23 @@
-// Receiver for a stock Meshtastic node on the default channel (LongFast), so that a known-good node can stay as it is.
+// Receiver for a stock Meshtastic node on the default channel of its region, so that a known-good node can stay as it is.
 // Prints the 16 byte Meshtastic header of each packet. Never transmits.
 //
-// 869.525 MHz (EU_868) by default, 906.875 MHz (US) with -DREGION_US.
+// EU_868 LongFast at 869.525 MHz by default. -DREGION_US: US LongFast at 906.875 MHz. -DREGION_EU_866: EU_866 LiteFast
+// at 866.3 MHz, slot 2 of 4 from the hash of "LiteFast", away from the busy LongFast channel.
 #include <Arduino.h>
 #include <RadioLib.h>
 
-#ifdef REGION_US
+#if defined(REGION_US)
 #define FREQUENCY 906.875
+#define BANDWIDTH 250.0
+#define SF 11
+#elif defined(REGION_EU_866)
+#define FREQUENCY 866.3
+#define BANDWIDTH 125.0
+#define SF 9
 #else
 #define FREQUENCY 869.525
+#define BANDWIDTH 250.0
+#define SF 11
 #endif
 
 static Module module(PIN_LORA_NSS, PIN_LORA_DIO1, PIN_LORA_RESET, PIN_LORA_BUSY, SPI,
@@ -40,7 +49,7 @@ static int16_t initRadio()
     digitalWrite(PIN_LORA_ANT_POWER, HIGH);
     SPI.begin();
     // 22 dBm as Meshtastic, unused here
-    int16_t err = radio.begin(FREQUENCY, 250.0, 11, 5, 0x2B, 22, 16, LORA_TCXO_VOLTAGE, false);
+    int16_t err = radio.begin(FREQUENCY, BANDWIDTH, SF, 5, 0x2B, 22, 16, LORA_TCXO_VOLTAGE, false);
     if (err == RADIOLIB_ERR_NONE)
         reportErrors();
     if (err == RADIOLIB_ERR_NONE)
