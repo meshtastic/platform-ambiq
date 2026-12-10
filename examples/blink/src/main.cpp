@@ -3,6 +3,7 @@
 void setup()
 {
     pinMode(LED_BUILTIN, OUTPUT);
+    Serial.begin(115200); // the rak upload needs Serial open, see README.md
 }
 
 void loop()
