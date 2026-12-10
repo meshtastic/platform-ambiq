@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Upload through RAK's serial bootloader of the RAK11720 (RUI_BOOT_0.3_RAK11720 at 0xC000). "AT+BOOT" restarts the
-# firmware into the bootloader, "AT+UPDATE" starts a transfer, then Ambiq AMOTA packets follow. Protocol from RAK's
-# apollo3_uart_update_script.py and ota_binary_converter.py (RAK-APOLLO3-RUI, BSD-3-Clause).
+# firmware into the bootloader, "AT+UPDATE" starts a transfer, then Ambiq AMOTA packets follow. Written from the
+# protocol that RAK's apollo3_uart_update_script.py and ota_binary_converter.py (RAK-APOLLO3-RUI) use. Their license
+# limits use to RAK products. No code was copied from them.
 #
 # Usage: rak_upload.py <port> <firmware.bin>
 

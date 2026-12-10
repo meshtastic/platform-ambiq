@@ -1,3 +1,5 @@
+# Copyright 2014-present PlatformIO <contact@platformio.org>
+# Modified for platform-ambiq
 # SPDX-License-Identifier: Apache-2.0
 #
 # Arduino core for Ambiq Apollo (framework-arduinoambiq)
@@ -37,7 +39,10 @@ FREERTOS_DIR = join(FRAMEWORK_DIR, "system", "FreeRTOS-Kernel")
 LITTLEFS_DIR = join(FRAMEWORK_DIR, "system", "littlefs")
 
 if not isdir(join(HAL_DIR, "mcu")):
-    env.Exit("Error: %s is empty. Run 'git submodule update --init' in %s" % (HAL_DIR, FRAMEWORK_DIR))
+    env.Exit(
+        "Error: %s is empty. Run 'git submodule update --init' in %s, or install the core from its .git URL"
+        % (HAL_DIR, FRAMEWORK_DIR)
+    )
 
 machine_flags = [
     "-mthumb",

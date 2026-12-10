@@ -4,7 +4,8 @@ This repo contains build scripts, board definitions and examples. Only the examp
 
 | Component | License |
 |---|---|
-| This repo. Parts of `builder/` and `platform.py` derive from PlatformIO's platform scripts through `platform-nordicnrf54` | Apache-2.0 |
+| This repo. Parts of `builder/` and `platform.py` derive from PlatformIO's platform scripts through [`platform-nordicnrf54`](https://github.com/meshtastic/platform-nordicnrf54) | Apache-2.0 |
+| `builder/rak_upload.py`. Own code, written from the upload protocol of RAK's scripts in RAK-APOLLO3-RUI. Uses protocol facts only, no code | Apache-2.0 |
 
 It installs these packages:
 

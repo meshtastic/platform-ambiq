@@ -1,3 +1,5 @@
+# Copyright 2014-present PlatformIO <contact@platformio.org>
+# Modified for platform-ambiq
 # SPDX-License-Identifier: Apache-2.0
 
 import sys
