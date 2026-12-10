@@ -1,7 +1,8 @@
 # Checks the ble_peripheral example from the PC with bleak: advertising, pairing with the PIN, the Meshtastic service,
-# write, read and notify. Usage: ble_check.py <address> [rounds] [--no-pin] [--pin=123456], with the address that the
-# sketch prints. Needs Windows, a Bluetooth adapter and `pip install bleak`. Removes an old bond first, so that every run
-# pairs again. Only the given address counts: real Meshtastic nodes advertise the same service and name pattern.
+# write, read and notify. Usage: ble_check.py <address> [rounds] [--no-pin] [--pin=123456] [--keep-bond], with the
+# address that the sketch prints. Needs Windows, a Bluetooth adapter and `pip install bleak`. Removes an old bond first,
+# so that every run pairs again, unless --keep-bond: then it connects with the bond of the last run, which the board
+# must still have. Only the given address counts: real Meshtastic nodes advertise the same service and name pattern.
 import asyncio
 import sys
 
@@ -58,10 +59,11 @@ async def main(address, rounds):
     if not found:
         sys.exit("%s does not advertise the Meshtastic service" % address)
     device, adv = next(iter(found.values()))
-    status = await pair(device.address, "--no-pin" not in sys.argv)
-    print("pairing: %s" % status, flush=True)
-    if status not in ("PAIRED", "ALREADY_PAIRED"):
-        sys.exit("not paired")
+    if "--keep-bond" not in sys.argv:
+        status = await pair(device.address, "--no-pin" not in sys.argv)
+        print("pairing: %s" % status, flush=True)
+        if status not in ("PAIRED", "ALREADY_PAIRED"):
+            sys.exit("not paired")
 
     async with BleakClient(device, timeout=20) as client:
         print("connected, mtu %d" % client.mtu_size, flush=True)
