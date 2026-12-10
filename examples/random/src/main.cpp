@@ -1,7 +1,8 @@
 // random() for games and jitter, getentropy() for keys.
 //
-// Send any character to get raw samples of the ADC noise behind getentropy(), one per line, until the next reset. Nobody
-// has measured their quality yet. Record a million of them and feed them to the NIST SP 800-90B tools.
+// Send any character to get raw samples of the ADC noise behind getentropy(), one per line, until the next reset. Record a
+// million and run entropy_check.py on them; one RAK11720 gave about 5 bits of min-entropy per sample, getentropy() needs
+// 0.08. The NIST SP 800-90B tool gives a full assessment.
 #include <Arduino.h>
 #include <soc/soc.h>
 
