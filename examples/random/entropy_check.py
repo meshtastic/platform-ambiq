@@ -1,6 +1,6 @@
 """Estimates the min-entropy of the ADC noise samples that the random example prints after any character.
 
-Usage: entropy_check.py <file with one sample per line> [bits per output byte block, default 4096 samples per 32 bytes]
+Usage: entropy_check.py <file with one sample per line> [samples per 32-byte block, default 4096]
 
 Implements the most common value and t-tuple estimates of NIST SP 800-90B (6.3.1, 6.3.5) on the samples and the most
 common value and Markov estimates (6.3.1, 6.3.3) on their bits, and takes the lowest. This is not the NIST tool: it skips
