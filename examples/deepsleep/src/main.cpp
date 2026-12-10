@@ -1,9 +1,11 @@
 // Deep sleep current of a RAK11722. Awake for 10 s with the LED on, so that a probe can attach, then 30 s asleep.
+// The env rak11720_power_off sleeps with soc_power_off() instead, which turns all peripherals off and restarts the chip.
 //
 // Measure without USB and without the probe, and after a power cycle. A debugger keeps parts of the chip on.
 // Prints after each sleep whether the chip reached deep sleep.
 #include <Arduino.h>
 #include <am_mcu_apollo.h>
+#include <soc/soc.h>
 
 // SX1262 of the RAK11720
 #define LORA_SCK 8
@@ -78,6 +80,10 @@ void loop()
     digitalWrite(LED_BUILTIN, !LED_STATE_ON);
 
     Serial.println("asleep for 30 s");
+#ifdef POWER_OFF
+    Serial.flush();
+    soc_power_off(30000); // setup() then prints the reset status
+#endif
     Serial.end(); // an open port keeps its clock running
     PWRCTRL->DEVPWRSTATUS = CORE_SLEEP | CORE_DEEP_SLEEP | SYS_DEEP_SLEEP;
     uint32_t start = millis();
