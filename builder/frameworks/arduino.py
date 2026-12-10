@@ -28,7 +28,10 @@ family, fpu, freertos_port, hal_defines = MCUS[mcu]
 
 CORE_DIR = join(FRAMEWORK_DIR, "cores", "ambiq")
 SOC_DIR = join(CORE_DIR, "soc", family)
-VARIANT_DIR = join(FRAMEWORK_DIR, "variants", board.get("build.variant"))
+# A project can bring its own variants (board_build.variants_dir, relative to the project), as Meshtastic does
+VARIANTS_DIR = board.get("build.variants_dir", "")
+VARIANT_DIR = join(env.subst("$PROJECT_DIR"), VARIANTS_DIR) if VARIANTS_DIR else join(FRAMEWORK_DIR, "variants")
+VARIANT_DIR = join(VARIANT_DIR, board.get("build.variant"))
 HAL_DIR = join(FRAMEWORK_DIR, "system", "hal_ambiq")
 FREERTOS_DIR = join(FRAMEWORK_DIR, "system", "FreeRTOS-Kernel")
 LITTLEFS_DIR = join(FRAMEWORK_DIR, "system", "littlefs")
