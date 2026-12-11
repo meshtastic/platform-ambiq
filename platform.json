@@ -20,7 +20,7 @@
     "type": "git",
     "url": "https://github.com/meshtastic/platform-ambiq.git"
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "frameworks": {
     "arduino": {
       "package": "framework-arduinoambiq",
@@ -36,7 +36,7 @@
     "framework-arduinoambiq": {
       "type": "framework",
       "optional": true,
-      "version": "https://github.com/meshtastic/Ambiq_Arduino.git#v0.1.0"
+      "version": "https://github.com/meshtastic/Ambiq_Arduino.git#v0.1.1"
     },
     "framework-cmsis": {
       "type": "framework",
