@@ -24,7 +24,7 @@ In the `platformio.ini` of a project:
 
 ```ini
 [env:rak11720]
-platform = https://github.com/meshtastic/platform-ambiq.git#v0.1.1
+platform = https://github.com/meshtastic/platform-ambiq.git#v0.1.2
 framework = arduino
 board = rak11720
 ```
